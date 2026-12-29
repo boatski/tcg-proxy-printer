@@ -21,6 +21,7 @@ Run this before declaring work done: `gofmt -w . && go vet ./... && go test ./..
 - `internal/render` — gofpdf layout; geometry constants at the top of `render.go`.
 - `internal/fonts` — embedded Inter TTFs (SIL OFL; keep `LICENSE.txt`).
 - `internal/model` — `Card`/`ProxySet`, shared types.
+- `.github/workflows/ci.yml` — PR/main gate: gofmt, vet, tests, build. `.github/workflows/release.yml` — tag `v*` → cross-compile + GitHub release. Binaries are published by CI; do not upload `dist/` locally.
 
 ## Hard constraints
 

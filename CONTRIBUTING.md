@@ -45,4 +45,13 @@ gofmt -w . && go vet ./... && go test ./... && make build
 
 ## Releases
 
-Maintainers: bump the version tag (`v0.1.0`), `make build-all`, then upload `dist/*` to the GitHub release. The README's install table lists these exact file names.
+Releases are built by CI, never locally. To ship:
+
+```sh
+git tag v0.1.2
+git push origin v0.1.2
+```
+
+`.github/workflows/release.yml` cross-compiles all five targets via `make build-all VERSION=<tag>` and publishes the binaries to a GitHub release immediately. The README install table lists those exact file names. Validate a build without releasing by running the workflow manually (`workflow_dispatch`) — it uploads workflow artifacts only.
+
+Binaries are unsigned: expect macOS Gatekeeper (right-click → Open, once) and possible Windows SmartScreen warnings. This is noted in the release body.

@@ -1,0 +1,52 @@
+name: Release
+
+# Tag `vX.Y.Z` to publish a release built by CI. Manual dispatch does a
+# build-only dry run (artifacts, no release).
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Build all targets
+        run: make build-all VERSION=${{ github.ref_name }}
+
+      - name: Verify binaries
+        run: |
+          file dist/*
+          ls -la dist/
+
+      - name: Upload artifacts (dry run only)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: binaries-dry-run
+          path: dist/*
+
+      - name: Create release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: "${{ github.token }}"
+          TAG: ${{ github.ref_name }}
+        run: |
+          cat > notes.md <<'EOF'
+          Static binaries for macOS (Intel/Apple Silicon), Windows, and Linux (x86_64/ARM). Download the file for your platform, rename it to `tcg-proxy-printer`, `chmod +x`, then run `./tcg-proxy-printer <your-share-link>`.
+
+          Print at 100% / actual size — verify the 1-inch ruler on the page with a real ruler.
+
+          Binaries are unsigned: on macOS right-click → Open on first launch; Windows SmartScreen may warn.
+          EOF
+          gh release create "$TAG" dist/* --title "$TAG" --notes-file notes.md
