@@ -1,6 +1,7 @@
 package scraper
 
 import (
+	"errors"
 	"os"
 	"testing"
 )
@@ -52,6 +53,15 @@ func TestNormalizeURL(t *testing.T) {
 	}
 	if got != explicit {
 		t.Errorf("got %q, want unchanged %q", got, explicit)
+	}
+}
+
+func TestNormalizeURLRequiresShareToken(t *testing.T) {
+	// Without viewUser there is no collection context — the whole set would
+	// silently count as missing. Must fail before any fetch.
+	_, err := NormalizeURL("https://www.tcgcollector.com/sets/11820/30th-celebration?cardSource=notInCardCollection")
+	if !errors.Is(err, ErrNoShareToken) {
+		t.Fatalf("err = %v, want ErrNoShareToken", err)
 	}
 }
 

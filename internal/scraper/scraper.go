@@ -29,6 +29,11 @@ const userAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/5
 // interactive challenge instead of the set page.
 var ErrBlocked = errors.New("tcgcollector answered with a Cloudflare challenge; open the link in a browser, save the page (Cmd+S / Ctrl+S), and pass it with --html-file")
 
+// ErrNoShareToken reports a set URL without the viewUser share token, e.g.
+// a plain set-browser link. Anonymously there is then no collection context
+// and "not in collection" matches every card in the set.
+var ErrNoShareToken = errors.New("URL has no viewUser=<share-id>: tcgcollector would not know whose collection you mean, and every card counts as missing. Use the link from the Share button on your collection page (it contains viewUser=<id>), or pass --cards-file/--html-file")
+
 // NormalizeURL returns the fetch URL for a user-supplied tcgcollector link,
 // ensuring the not-in-collection filter is active. All other query
 // parameters (viewUser, setCardCountMode, ...) are preserved as-is.
@@ -48,6 +53,9 @@ func NormalizeURL(raw string) (string, error) {
 		return "", fmt.Errorf("%q does not look like a URL", raw)
 	}
 	q := u.Query()
+	if q.Get("viewUser") == "" {
+		return "", ErrNoShareToken
+	}
 	if q.Get("cardSource") == "" {
 		q.Set("cardSource", MissingFilter)
 	}

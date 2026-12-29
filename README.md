@@ -32,6 +32,8 @@ macOS may block an unsigned download on first launch: right-click the file → *
    https://www.tcgcollector.com/sets/111247/delta-reign?cardSource=notInCardCollection&viewUser=24596
    ```
 
+   Paste it into the terminal **as-is**. Some terminals (e.g. iTerm2) insert `\` before `?`, `&`, `=` when pasting; inside double quotes those backslashes stay *literal*, silently destroying the query string — including `viewUser` — and every card then counts as missing. The tool refuses such URLs, but delete any stray backslashes for best results.
+
 ## Print your first sheet
 
 ```sh
