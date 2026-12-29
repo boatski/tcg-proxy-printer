@@ -147,11 +147,12 @@ func fitName(f *gofpdf.Fpdf, name string, maxW float64) (sizePt float64, lines [
 	return size, lines
 }
 
-// fitSize shrinks a single-line string until it fits maxW.
+// fitSize shrinks a single-line string until it fits maxW. GetStringWidth
+// returns inches in this document's unit, so no conversion is needed.
 func fitSize(f *gofpdf.Fpdf, text, family string, sizePt, maxW float64) float64 {
 	for size := sizePt; size > 5; size -= 0.5 {
 		f.SetFont(family, "", size)
-		if f.GetStringWidth(text) <= maxW*72 {
+		if f.GetStringWidth(text) <= maxW {
 			return size
 		}
 	}
@@ -164,12 +165,11 @@ func wrapText(f *gofpdf.Fpdf, text, family, style string, sizePt, maxWIn float64
 		return nil
 	}
 	f.SetFont(family, style, sizePt)
-	maxW := maxWIn * 72
 	var lines []string
 	line := words[0]
 	for _, w := range words[1:] {
 		candidate := line + " " + w
-		if f.GetStringWidth(candidate) <= maxW {
+		if f.GetStringWidth(candidate) <= maxWIn {
 			line = candidate
 		} else {
 			lines = append(lines, line)
@@ -181,14 +181,14 @@ func wrapText(f *gofpdf.Fpdf, text, family, style string, sizePt, maxWIn float64
 
 func ellipsize(f *gofpdf.Fpdf, text, family, style string, sizePt, maxWIn float64) string {
 	f.SetFont(family, style, sizePt)
-	maxW := maxWIn * 72
-	if f.GetStringWidth(text) <= maxW {
+	if f.GetStringWidth(text) <= maxWIn {
 		return text
 	}
-	for len(text) > 1 {
-		text = text[:len(text)-1]
-		if f.GetStringWidth(text+"…") <= maxW {
-			return text + "…"
+	r := []rune(text)
+	for len(r) > 1 {
+		r = r[:len(r)-1]
+		if f.GetStringWidth(string(r)+"…") <= maxWIn {
+			return string(r) + "…"
 		}
 	}
 	return "…"
@@ -209,7 +209,7 @@ func drawFooter(f *gofpdf.Fpdf, setName string, page, pages int) {
 
 	label := fmt.Sprintf("%s · sheet %d of %d", setName, page, pages)
 	f.SetFont("Inter", "", 6.5)
-	lw := f.GetStringWidth(label) / 72
+	lw := f.GetStringWidth(label) // inches
 	if lw > 0 && lw <= gridW {
 		textLine(f, label, "Inter", "", 6.5, marginX+gridW-lw, y+0.02, lw, 0.12)
 	}
