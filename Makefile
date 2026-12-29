@@ -2,6 +2,7 @@ BIN     := tcg-proxy-printer
 PKG     := ./cmd/tcg-proxy-printer
 VERSION ?= dev
 LDFLAGS := -s -w -X main.version=$(VERSION)
+export CGO_ENABLED := 0 # static binaries on every platform
 
 .PHONY: build test vet fmt build-all clean
 
