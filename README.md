@@ -1,0 +1,71 @@
+# tcg-proxy-printer
+
+Turn a [tcgcollector.com](https://www.tcgcollector.com) share link into a printable PDF of proxy cards — the cards **missing** from your collection. One Go binary, no installs, vector output.
+
+## Install
+
+Grab the binary for your platform from releases (static binaries, nothing to install):
+
+| Platform | File |
+| --- | --- |
+| macOS (Apple Silicon) | `tcg-proxy-printer-darwin-arm64` |
+| macOS (Intel) | `tcg-proxy-printer-darwin-amd64` |
+| Windows | `tcg-proxy-printer-windows-amd64.exe` |
+| Linux (x86_64) | `tcg-proxy-printer-linux-amd64` |
+| Linux (ARM) | `tcg-proxy-printer-linux-arm64` |
+
+## Get your share link
+
+1. Open your set on tcgcollector.com (e.g. *Delta Reign*).
+2. Filter to **Not in collection**.
+3. Use the site's **share** button so the URL contains `viewUser=<your-id>`, e.g.
+
+   ```
+   https://www.tcgcollector.com/sets/111247/delta-reign?cardSource=notInCardCollection&viewUser=24596
+   ```
+
+## Print your first sheet
+
+```sh
+./bin/tcg-proxy-printer "https://www.tcgcollector.com/sets/111247/delta-reign?cardSource=notInCardCollection&viewUser=24596"
+```
+
+Output: `delta-reign-proxies.pdf` — US Letter, a 3×3 grid of `2.4″ × 3.4″` proxies inside standard `2.5″ × 3.5″` sleeves, shared cut lines doubling as card borders. Open it and print **at 100% / actual size** — verify the **1-inch calibration ruler** in the page footer with a real ruler before printing all sheets.
+
+## Flags
+
+```
+-o string          output PDF path (default: <set-name>-proxies.pdf)
+--html-file        parse a saved set page instead of fetching a URL
+--cards-file       read cards from a JSON file instead of scraping
+--list-cards       print the missing cards as text and exit
+--version          print version and exit
+```
+
+### Saved HTML escape hatch
+
+If Cloudflare ever blocks the fetch, open the filtered link in a browser, save the page (**Cmd+S / Ctrl+S**, *Web Page, Complete*), then:
+
+```sh
+./bin/tcg-proxy-printer --html-file saved-page.html
+```
+
+## `--cards-file` format
+
+Hand-edit a list (order is preserved):
+
+```json
+{"setName":"Delta Reign","cards":[{"name":"Mega Rayquaza ex","number":"084/103"}]}
+```
+
+## Development
+
+```sh
+make build   # ./bin/tcg-proxy-printer
+make test    # unit tests (parser runs against the golden fixture)
+make vet     # go vet
+make fmt     # gofmt
+make build-all  # cross-compile darwin/windows/linux into ./dist
+```
+
+Font: **Inter** (SIL OFL 1.1, `internal/fonts/LICENSE.txt`), embedded into the binary so PDFs render identically on every platform.
