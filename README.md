@@ -30,7 +30,7 @@ Grab the binary for your platform from releases (static binaries, nothing to ins
 ./bin/tcg-proxy-printer "https://www.tcgcollector.com/sets/111247/delta-reign?cardSource=notInCardCollection&viewUser=24596"
 ```
 
-Output: `delta-reign-proxies.pdf` — US Letter, a 3×3 grid of `2.4″ × 3.4″` proxies inside standard `2.5″ × 3.5″` sleeves, shared cut lines doubling as card borders. Open it and print **at 100% / actual size** — verify the **1-inch calibration ruler** in the page footer with a real ruler before printing all sheets.
+Output: `delta-reign-proxies.pdf` — US Letter, a 3×3 grid of `2.4″ × 3.4″` proxies inside standard `2.5″ × 3.5″` sleeves. Cut along the **dashed** grid lines; each card carries a **solid inner frame**. Open it and print **at 100% / actual size** — verify the **1-inch calibration ruler** in the page footer with a real ruler before printing all sheets.
 
 ## Flags
 

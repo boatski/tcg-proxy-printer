@@ -30,12 +30,17 @@ const (
 	marginX = (pageW - gridW) / 2 // 0.65
 	marginY = (pageH - gridH) / 2 // 0.4
 
-	cutLineWidth = 0.01 // ~0.72 pt
-	innerPad     = 0.14
-	innerW       = cardW - 2*innerPad
-	blockGap     = 0.10
-	lineGap      = 0.08
+	cutLineWidth    = 0.008 // ~0.6 pt dashed cut guides
+	borderInset     = 0.09  // solid card frame inside the cut line
+	borderLineWidth = 0.013 // ~0.9 pt card frame
+	innerPad        = 0.14
+	innerW          = cardW - 2*innerPad
+	blockGap        = 0.10
+	lineGap         = 0.08
 )
+
+// Dash pattern for cut guides (inches).
+var cutDash = []float64{0.08, 0.04}
 
 const (
 	setNamePt = 10.0
@@ -81,15 +86,30 @@ func chunkCards(cards []model.Card, n int) [][]model.Card {
 
 func drawSheet(f *gofpdf.Fpdf, set *model.ProxySet, cards []model.Card, page, pages int) {
 	f.SetDrawColor(0, 0, 0)
-	f.SetLineWidth(cutLineWidth)
 	f.SetFillColor(255, 255, 255)
 
+	// Dashed cut guides: one continuous line per grid division so the dash
+	// phase stays aligned across cells shared by neighbouring cards.
+	f.SetLineWidth(cutLineWidth)
+	f.SetDashPattern(cutDash, 0)
+	for c := 0; c <= cols; c++ {
+		x := marginX + float64(c)*cardW
+		f.Line(x, marginY, x, marginY+gridH)
+	}
+	for r := 0; r <= rows; r++ {
+		y := marginY + float64(r)*cardH
+		f.Line(marginX, y, marginX+gridW, y)
+	}
+
+	// Solid inner frame for each card.
+	f.SetDashPattern(nil, 0)
+	f.SetLineWidth(borderLineWidth)
 	for i, card := range cards {
 		col := i % cols
 		row := i / cols
 		x := marginX + float64(col)*cardW
 		y := marginY + float64(row)*cardH
-		f.Rect(x, y, cardW, cardH, "D")
+		f.Rect(x+borderInset, y+borderInset, cardW-2*borderInset, cardH-2*borderInset, "D")
 		drawCardFace(f, set.SetName, card, x, y)
 	}
 
@@ -199,6 +219,7 @@ func ellipsize(f *gofpdf.Fpdf, text, family, style string, sizePt, maxWIn float6
 // is what makes the cards fit standard sleeves.
 func drawFooter(f *gofpdf.Fpdf, setName string, page, pages int) {
 	f.SetLineWidth(0.01)
+	f.SetDashPattern(nil, 0) // ruler and text are solid, not dashed
 	y := marginY + gridH + 0.10
 	x := marginX
 	f.Line(x, y, x+1.0, y)
